@@ -1,4 +1,12 @@
 const API = {
+    getBaseUrl() {
+        const raw = (window.SVMS_API_BASE || localStorage.getItem('svms_api_base') || '').trim();
+        return raw.replace(/\/+$/, '');
+    },
+    buildUrl(path) {
+        const base = this.getBaseUrl();
+        return base ? `${base}${path}` : path;
+    },
     getToken() {
         return localStorage.getItem('svms_token');
     },
@@ -28,7 +36,16 @@ const API = {
             headers['Authorization'] = `Bearer ${token}`;
         }
 
-        const res = await fetch(path, { ...options, headers });
+        let res;
+        try {
+            res = await fetch(this.buildUrl(path), { ...options, headers });
+        } catch (networkErr) {
+            const base = this.getBaseUrl();
+            if (!base && window.location.hostname.endsWith('.vercel.app')) {
+                throw new Error('Backend API URL is not configured on Vercel. Set BACKEND_API_URL in Vercel Environment Variables and redeploy.');
+            }
+            throw new Error(`Unable to reach backend API${base ? ' (' + base + ')' : ''}. Check that Spring Boot is running.`);
+        }
 
         if (res.status === 401 && !path.includes('/api/auth/login')) {
             this.clearSession();
@@ -53,7 +70,7 @@ const API = {
 
     async downloadReport(reportType, format) {
         const token = this.getToken();
-        const res = await fetch(`/api/reports/${reportType}?format=${format}`, {
+        const res = await fetch(this.buildUrl(`/api/reports/${reportType}?format=${format}`), {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (!res.ok) {

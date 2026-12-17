@@ -81,3 +81,8 @@ git branch -M main
 git remote add origin https://github.com/<your-username>/smart-vehicle-management.git
 git push -u origin main
 ```
+
+---
+
+## Hosting on Vercel
+Vercel hosts the frontend (`vercel.json` + `scripts/build-vercel.mjs`) while the Java 21 Spring Boot backend deploys via `Dockerfile` / `render.yaml` (or a local tunnel for viva demos). See [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md) for full step-by-step instructions.

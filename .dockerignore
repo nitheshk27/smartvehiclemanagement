@@ -1,0 +1,8 @@
+target/
+vercel-dist/
+.git/
+.idea/
+.vscode/
+*.log
+docs/
+postman/
