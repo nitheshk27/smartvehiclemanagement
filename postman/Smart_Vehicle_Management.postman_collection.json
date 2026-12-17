@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "Smart Vehicle Management System (VTU 25BCS302)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete REST API collection for Smart Vehicle Management System (Auth, Vehicles, Owners, Categories, Maintenance, Insurance, Notifications, Dashboard, Reports, OOP Demo)"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & Profile",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usernameOrEmail\":\"admin1\",\"password\":\"Admin@123\"}"
+            }
+          }
+        },
+        {
+          "name": "Register (Owner)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Demo Owner\",\"email\":\"demo.owner@example.com\",\"username\":\"demoowner\",\"password\":\"Owner@123\",\"phone\":\"+91-9880011223\",\"licenseNumber\":\"KA01-20260099\",\"city\":\"Bengaluru\",\"address\":\"MG Road, Bengaluru\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Current Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. OOP Concepts Demo",
+      "item": [
+        {
+          "name": "Run OOP Module 3 Demo",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/oop-demo" }
+        }
+      ]
+    },
+    {
+      "name": "3. Dashboard & Vehicles",
+      "item": [
+        {
+          "name": "Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/dashboard/stats"
+          }
+        },
+        {
+          "name": "List / Filter Vehicles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/vehicles?type=CAR&status=ACTIVE"
+          }
+        },
+        {
+          "name": "Create Car Vehicle",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/vehicles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"vehicleType\":\"CAR\",\"registrationNumber\":\"KA01PM2026\",\"brand\":\"Honda\",\"model\":\"Elevate ZX\",\"manufactureYear\":2025,\"color\":\"Radiant Red\",\"purchasePrice\":1650000,\"odometerKm\":1200,\"status\":\"ACTIVE\",\"ownerId\":1,\"categoryId\":2,\"engineCapacityCc\":1498,\"fuelType\":\"Petrol\",\"mileageKmpl\":16.9,\"numberOfDoors\":5,\"seatingCapacity\":5,\"transmissionType\":\"Automatic\",\"bodyType\":\"SUV\",\"hasSunroof\":true,\"airbagCount\":6}"
+            }
+          }
+        },
+        {
+          "name": "Get Vehicle By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/vehicles/1"
+          }
+        },
+        {
+          "name": "Update Vehicle",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"vehicleType\":\"TWO_WHEELER\",\"registrationNumber\":\"KA01AB1001\",\"brand\":\"Royal Enfield\",\"model\":\"Classic 350\",\"manufactureYear\":2023,\"color\":\"Stealth Black\",\"purchasePrice\":215000,\"odometerKm\":9200,\"status\":\"ACTIVE\",\"ownerId\":1,\"categoryId\":1,\"hasGear\":true,\"bikeType\":\"Cruiser\",\"twoWheelerCc\":349}"
+            }
+          }
+        },
+        {
+          "name": "Delete Vehicle",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/vehicles/22"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Owners & Categories",
+      "item": [
+        {
+          "name": "List Owners",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/owners"
+          }
+        },
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/categories"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Maintenance & Insurance",
+      "item": [
+        {
+          "name": "Log Maintenance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/maintenance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"vehicleId\":10,\"serviceType\":\"Wheel Alignment\",\"description\":\"4-wheel alignment and balancing\",\"serviceDate\":\"2026-12-17\",\"nextServiceDate\":\"2027-06-17\",\"cost\":2400,\"serviceCenter\":\"Magnum Honda\",\"status\":\"COMPLETED\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Maintenance By Vehicle",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/maintenance/10"
+          }
+        },
+        {
+          "name": "Get Upcoming Maintenance",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/maintenance/upcoming"
+          }
+        },
+        {
+          "name": "Create Insurance Policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/insurance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"vehicleId\":14,\"policyNumber\":\"POL-VW-2026-991\",\"providerName\":\"HDFC ERGO\",\"policyType\":\"COMPREHENSIVE\",\"premiumAmount\":31500,\"coverageAmount\":1700000,\"startDate\":\"2026-12-01\",\"expiryDate\":\"2027-11-30\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Insurance Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/insurance/status"
+          }
+        },
+        {
+          "name": "Trigger Expiry Notifications",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/notifications/check-expiry"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Reports (PDF & CSV)",
+      "item": [
+        {
+          "name": "Vehicles PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reports/vehicles?format=pdf"
+          }
+        },
+        {
+          "name": "Vehicles CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reports/vehicles?format=csv"
+          }
+        },
+        {
+          "name": "Maintenance PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reports/maintenance?format=pdf"
+          }
+        },
+        {
+          "name": "Insurance CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reports/insurance?format=csv"
+          }
+        }
+      ]
+    }
+  ]
+}

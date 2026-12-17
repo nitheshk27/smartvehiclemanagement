@@ -1,0 +1,72 @@
+const API = {
+    getToken() {
+        return localStorage.getItem('svms_token');
+    },
+    setSession(auth) {
+        localStorage.setItem('svms_token', auth.token);
+        localStorage.setItem('svms_user', JSON.stringify(auth));
+    },
+    clearSession() {
+        localStorage.removeItem('svms_token');
+        localStorage.removeItem('svms_user');
+    },
+    getUser() {
+        try {
+            return JSON.parse(localStorage.getItem('svms_user') || 'null');
+        } catch {
+            return null;
+        }
+    },
+
+    async request(path, options = {}) {
+        const token = this.getToken();
+        const headers = {
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+        };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        const res = await fetch(path, { ...options, headers });
+
+        if (res.status === 401 && !path.includes('/api/auth/login')) {
+            this.clearSession();
+            window.location.reload();
+            throw new Error('Session expired. Please sign in again.');
+        }
+
+        const contentType = res.headers.get('content-type') || '';
+        const payload = contentType.includes('application/json') ? await res.json() : await res.text();
+
+        if (!res.ok) {
+            if (payload && typeof payload === 'object') {
+                const detail = payload.validationErrors
+                    ? Object.entries(payload.validationErrors).map(([k, v]) => `${k}: ${v}`).join(' | ')
+                    : '';
+                throw new Error(detail || payload.message || `Request failed (${res.status})`);
+            }
+            throw new Error(payload || `Request failed (${res.status})`);
+        }
+        return payload;
+    },
+
+    async downloadReport(reportType, format) {
+        const token = this.getToken();
+        const res = await fetch(`/api/reports/${reportType}?format=${format}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+            throw new Error(`Failed to download ${format.toUpperCase()} report (${res.status})`);
+        }
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `svms-${reportType}-report.${format}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+    }
+};

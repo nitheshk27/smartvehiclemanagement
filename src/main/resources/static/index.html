@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Vehicle Management System | Fleet & OOP Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<div id="toastContainer" class="toast-container-custom"></div>
+
+<!-- ==================== AUTHENTICATION SCREEN ==================== -->
+<div id="authScreen" class="auth-wrapper d-none">
+    <div class="auth-hero">
+        <div>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="brand-icon"><i class="fa-solid fa-car-side"></i></div>
+                <div>
+                    <div class="fw-bold fs-4">AutoSphere Fleet</div>
+                    <div class="text-white-50 small">Smart Vehicle Management System</div>
+                </div>
+            </div>
+            <h1 class="display-5 fw-bold mt-4 mb-3">Intelligent Fleet Control, Maintenance & Insurance Compliance.</h1>
+            <p class="lead text-white-50 mb-4" style="max-width: 540px;">
+                Built on Java 21, Spring Boot 3 & MySQL 8 for VTU 25BCS302 (OOP with Java, Module 3).
+                Real-time telemetry, polymorphic cost calculation, automated expiry alerts, and PDF/CSV analytics.
+            </p>
+            <div class="row g-3 mt-2" style="max-width: 560px;">
+                <div class="col-6">
+                    <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+                        <i class="fa-solid fa-layer-group text-info mb-2 fs-5"></i>
+                        <div class="fw-semibold">Polymorphic Fleet Engine</div>
+                        <div class="small text-white-50">Dynamic method dispatch across 5 vehicle classes</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+                        <i class="fa-solid fa-shield-halved text-info mb-2 fs-5"></i>
+                        <div class="fw-semibold">Role-Based Security</div>
+                        <div class="small text-white-50">JWT + BCrypt with strict Owner data isolation</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="small text-white-50">
+            VTU 25BCS302 Academic Enterprise Edition &bull; Spring Boot + MySQL 8
+        </div>
+    </div>
+
+    <div class="auth-panel">
+        <div class="auth-card">
+            <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded-3" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active fw-semibold" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link fw-semibold" id="tabRegisterBtn" onclick="switchAuthTab('register')">Register Owner</button>
+                </li>
+            </ul>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <h3 class="fw-bold mb-1">Welcome back</h3>
+                <p class="text-muted small mb-4">Sign in to access your fleet dashboard</p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium small">Username or Email</label>
+                    <input type="text" id="loginUsername" class="form-control form-control-lg" placeholder="e.g. admin1 or arjun" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-medium small">Password</label>
+                    <input type="password" id="loginPassword" class="form-control form-control-lg" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold mb-3">
+                    <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+                </button>
+
+                <div class="border-top pt-3 mt-2">
+                    <div class="small text-muted fw-semibold mb-2">Quick Viva Demo Credentials:</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="demo-chip" onclick="fillDemoLogin('admin1', 'Admin@123')">
+                            <i class="fa-solid fa-user-shield me-1"></i>Admin (admin1)
+                        </button>
+                        <button type="button" class="demo-chip" onclick="fillDemoLogin('arjun', 'Owner@123')">
+                            <i class="fa-solid fa-user me-1"></i>Owner (arjun)
+                        </button>
+                        <button type="button" class="demo-chip" onclick="fillDemoLogin('priya', 'Owner@123')">
+                            <i class="fa-solid fa-user me-1"></i>Owner (priya)
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="d-none">
+                <h3 class="fw-bold mb-1">Create Owner Account</h3>
+                <p class="text-muted small mb-3">Register to manage your vehicles, maintenance & insurance</p>
+                <div class="row g-2">
+                    <div class="col-12">
+                        <label class="form-label small fw-medium">Full Name</label>
+                        <input type="text" id="regFullName" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Username</label>
+                        <input type="text" id="regUsername" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Phone</label>
+                        <input type="text" id="regPhone" class="form-control" placeholder="+91-9876543210" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-medium">Email</label>
+                        <input type="email" id="regEmail" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Driving License No.</label>
+                        <input type="text" id="regLicense" class="form-control" placeholder="KA01-2024001122">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">City</label>
+                        <input type="text" id="regCity" class="form-control" value="Bengaluru">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-medium">Address</label>
+                        <input type="text" id="regAddress" class="form-control" value="Indiranagar, Bengaluru" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-medium">Password (min 6 chars)</label>
+                        <input type="password" id="regPassword" class="form-control" minlength="6" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold mt-3">
+                    <i class="fa-solid fa-user-plus me-2"></i>Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MAIN SAAS APPLICATION SHELL ==================== -->
+<div id="appShell" class="app-shell d-none">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-car-side"></i></div>
+            <div>
+                <div class="lh-sm">AutoSphere</div>
+                <div style="font-size: 0.7rem; color: #94a3b8; font-weight: 500;">Vehicle Fleet SaaS</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Overview</div>
+            <button class="sidebar-link active" data-view="dashboard" onclick="navigate('dashboard')">
+                <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+            </button>
+
+            <div class="nav-section-label">Fleet Operations</div>
+            <button class="sidebar-link" data-view="vehicles" onclick="navigate('vehicles')">
+                <i class="fa-solid fa-car"></i><span>Vehicles</span>
+            </button>
+            <button class="sidebar-link" data-view="add-vehicle" onclick="navigate('add-vehicle')">
+                <i class="fa-solid fa-circle-plus"></i><span>Add Vehicle</span>
+            </button>
+            <button class="sidebar-link" data-view="owners" id="navOwnersBtn" onclick="navigate('owners')">
+                <i class="fa-solid fa-users"></i><span>Owners</span>
+            </button>
+            <button class="sidebar-link" data-view="categories" id="navCategoriesBtn" onclick="navigate('categories')">
+                <i class="fa-solid fa-tags"></i><span>Categories</span>
+            </button>
+
+            <div class="nav-section-label">Compliance & Analytics</div>
+            <button class="sidebar-link" data-view="maintenance" onclick="navigate('maintenance')">
+                <i class="fa-solid fa-screwdriver-wrench"></i><span>Maintenance</span>
+            </button>
+            <button class="sidebar-link" data-view="insurance" onclick="navigate('insurance')">
+                <i class="fa-solid fa-file-shield"></i><span>Insurance</span>
+            </button>
+            <button class="sidebar-link" data-view="reports" onclick="navigate('reports')">
+                <i class="fa-solid fa-file-export"></i><span>Reports (PDF/CSV)</span>
+            </button>
+
+            <div class="nav-section-label">VTU Module 3 Viva</div>
+            <button class="sidebar-link" data-view="oop-demo" onclick="navigate('oop-demo')">
+                <i class="fa-solid fa-cubes"></i><span>OOP Concepts Demo</span>
+            </button>
+
+            <div class="nav-section-label">Account</div>
+            <button class="sidebar-link" data-view="profile" onclick="navigate('profile')">
+                <i class="fa-solid fa-id-badge"></i><span>Profile</span>
+            </button>
+            <button class="sidebar-link" data-view="settings" onclick="navigate('settings')">
+                <i class="fa-solid fa-gear"></i><span>Settings</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="text-truncate">
+                    <div class="text-white fw-semibold small text-truncate" id="sidebarUserName">User</div>
+                    <span class="badge bg-primary" style="font-size: 0.65rem;" id="sidebarUserRole">ROLE</span>
+                </div>
+                <button class="btn btn-sm btn-outline-light" onclick="logout()" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light d-lg-none" onclick="toggleSidebar(true)">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h5 class="mb-0 fw-bold" id="pageTitle">Dashboard</h5>
+                    <div class="small text-muted d-none d-sm-block" id="pageSubtitle">Fleet overview & live analytics</div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-light position-relative" onclick="openNotificationsModal()" title="Notifications">
+                    <i class="fa-solid fa-bell text-secondary"></i>
+                    <span id="notifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+                </button>
+                <button class="btn btn-primary btn-sm fw-semibold d-none d-sm-inline-flex align-items-center gap-1" onclick="navigate('add-vehicle')">
+                    <i class="fa-solid fa-plus"></i><span>New Vehicle</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <!-- Dynamic view container -->
+            <div id="viewContainer"></div>
+        </main>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<!-- Vehicle Details Modal -->
+<div class="modal fade" id="vehicleDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-car-rear me-2 text-info"></i>Vehicle Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="vehicleDetailsBody"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications Modal -->
+<div class="modal fade" id="notificationsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-bell me-2 text-primary"></i>Notifications & Alerts</h5>
+                <div class="d-flex gap-2 ms-auto me-2">
+                    <button class="btn btn-sm btn-outline-primary" onclick="triggerExpiryCheck()">Check Insurance Expiry</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="markAllNotificationsRead()">Mark All Read</button>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="notificationsBody"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Generic Form Modal (Owner, Category, Maintenance, Insurance) -->
+<div class="modal fade" id="entityModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="entityModalTitle">Manage Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="entityModalBody"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
