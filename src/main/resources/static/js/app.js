@@ -14,6 +14,7 @@ const State = {
 
 document.addEventListener('DOMContentLoaded', () => {
     bindAuthHandlers();
+    updateBackendStatusBadge();
     initSession();
 });
 
@@ -1355,4 +1356,66 @@ function showToast(message, type = 'info') {
     el.innerHTML = `<div class="d-flex"><div class="toast-body fw-medium">${escapeHtml(message)}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.toast').remove()"></button></div>`;
     document.getElementById('toastContainer').appendChild(el);
     setTimeout(() => el.remove(), 4500);
+}
+
+// ==================== BACKEND API URL CONFIGURATION (VERCEL / SPLIT HOSTING) ====================
+function updateBackendStatusBadge() {
+    const el = document.getElementById('backendStatusText');
+    if (!el) return;
+    const base = API.getBaseUrl();
+    if (base) {
+        el.innerHTML = `API: <strong class="text-success">${escapeHtml(base)}</strong>`;
+    } else if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        el.innerHTML = `<span class="text-danger fw-semibold">API URL not set</span>`;
+    } else {
+        el.textContent = 'API: Local (same origin)';
+    }
+}
+
+window.openBackendConfigModal = function() {
+    const input = document.getElementById('backendUrlInput');
+    if (input) input.value = API.getBaseUrl();
+    const modalEl = document.getElementById('backendConfigModal');
+    if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+};
+
+async function saveBackendConfig(e) {
+    e.preventDefault();
+    const raw = document.getElementById('backendUrlInput').value.trim().replace(/\/+$/, '');
+    const btn = document.getElementById('saveBackendBtn');
+    if (!raw) {
+        API.setBaseUrl('');
+        updateBackendStatusBadge();
+        bootstrap.Modal.getInstance(document.getElementById('backendConfigModal'))?.hide();
+        showToast('Reset to same-origin API.', 'info');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Testing...';
+    try {
+        const res = await fetch(`${raw}/api/oop-demo`);
+        if (!res.ok) throw new Error(`Backend responded with HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.dynamicMethodDispatch) {
+            throw new Error('URL did not return a valid Smart Vehicle Management API response.');
+        }
+        API.setBaseUrl(raw);
+        updateBackendStatusBadge();
+        bootstrap.Modal.getInstance(document.getElementById('backendConfigModal'))?.hide();
+        showToast(`Connected to backend: ${raw}`, 'success');
+    } catch (err) {
+        showToast(`Connection failed: ${err.message}`, 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-plug-circle-check me-1"></i>Test &amp; Connect';
+    }
+}
+
+function resetBackendConfig() {
+    document.getElementById('backendUrlInput').value = '';
+    API.setBaseUrl('');
+    updateBackendStatusBadge();
+    bootstrap.Modal.getInstance(document.getElementById('backendConfigModal'))?.hide();
+    showToast('Backend URL cleared (using same origin).', 'info');
 }

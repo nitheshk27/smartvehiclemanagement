@@ -1,7 +1,23 @@
 const API = {
     getBaseUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const queryApi = params.get('api');
+        if (queryApi && /^https?:\/\//i.test(queryApi.trim())) {
+            const clean = queryApi.trim().replace(/\/+$/, '');
+            localStorage.setItem('svms_api_base', clean);
+            return clean;
+        }
         const raw = (window.SVMS_API_BASE || localStorage.getItem('svms_api_base') || '').trim();
         return raw.replace(/\/+$/, '');
+    },
+    setBaseUrl(url) {
+        const clean = (url || '').trim().replace(/\/+$/, '');
+        if (clean) {
+            localStorage.setItem('svms_api_base', clean);
+        } else {
+            localStorage.removeItem('svms_api_base');
+        }
+        return clean;
     },
     buildUrl(path) {
         const base = this.getBaseUrl();
@@ -41,8 +57,11 @@ const API = {
             res = await fetch(this.buildUrl(path), { ...options, headers });
         } catch (networkErr) {
             const base = this.getBaseUrl();
-            if (!base && window.location.hostname.endsWith('.vercel.app')) {
-                throw new Error('Backend API URL is not configured on Vercel. Set BACKEND_API_URL in Vercel Environment Variables and redeploy.');
+            if (!base && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                if (typeof window.openBackendConfigModal === 'function') {
+                    window.openBackendConfigModal();
+                }
+                throw new Error('Backend API URL is not configured. Please connect your Spring Boot backend URL.');
             }
             throw new Error(`Unable to reach backend API${base ? ' (' + base + ')' : ''}. Check that Spring Boot is running.`);
         }
@@ -57,6 +76,12 @@ const API = {
         const payload = contentType.includes('application/json') ? await res.json() : await res.text();
 
         if (!res.ok) {
+            if (res.status === 404 && typeof payload === 'string' && payload.includes('NOT_FOUND')) {
+                if (typeof window.openBackendConfigModal === 'function') {
+                    window.openBackendConfigModal();
+                }
+                throw new Error('Vercel frontend cannot find /api/* because BACKEND_API_URL is not configured yet. Connect your Spring Boot backend URL in the popup.');
+            }
             if (payload && typeof payload === 'object') {
                 const detail = payload.validationErrors
                     ? Object.entries(payload.validationErrors).map(([k, v]) => `${k}: ${v}`).join(' | ')

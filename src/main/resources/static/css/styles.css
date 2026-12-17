@@ -367,6 +367,13 @@ body {
     .auth-panel {
         padding: 1.5rem 1rem;
         min-height: 100vh;
+        background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 55%, #172554 100%);
+    }
+    .auth-card {
+        background: #ffffff;
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        box-shadow: 0 20px 45px rgba(8, 15, 30, 0.45);
     }
     .sidebar {
         transform: translateX(-100%);
