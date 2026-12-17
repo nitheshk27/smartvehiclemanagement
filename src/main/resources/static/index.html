@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Vehicle Management System | Fleet & OOP Platform</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M16 37l4-11c1-3 3-5 6-5h12c3 0 5 2 6 5l4 11v10a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-2H24v2a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3V37zm6-1l20 0-3-8a2 2 0 0 0-2-1H27a2 2 0 0 0-2 1l-3 8zm1 6a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm18 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' fill='%23fff'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -54,6 +55,13 @@
 
     <div class="auth-panel">
         <div class="auth-card">
+            <div class="d-flex d-lg-none align-items-center gap-2 mb-4">
+                <div class="brand-icon"><i class="fa-solid fa-car-side"></i></div>
+                <div>
+                    <div class="fw-bold fs-5 text-dark lh-1">AutoSphere Fleet</div>
+                    <div class="text-muted small">Smart Vehicle Management System</div>
+                </div>
+            </div>
             <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded-3" role="tablist">
                 <li class="nav-item">
                     <button class="nav-link active fw-semibold" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
@@ -230,8 +238,8 @@
                     <i class="fa-solid fa-bell text-secondary"></i>
                     <span id="notifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
                 </button>
-                <button class="btn btn-primary btn-sm fw-semibold d-none d-sm-inline-flex align-items-center gap-1" onclick="navigate('add-vehicle')">
-                    <i class="fa-solid fa-plus"></i><span>New Vehicle</span>
+                <button class="btn btn-primary btn-sm fw-semibold d-inline-flex align-items-center gap-1" onclick="navigate('add-vehicle')">
+                    <i class="fa-solid fa-plus"></i><span class="d-none d-sm-inline">New Vehicle</span>
                 </button>
             </div>
         </header>

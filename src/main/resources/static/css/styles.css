@@ -358,7 +358,16 @@ body {
 
 /* Responsive Breakpoints */
 @media (max-width: 991.98px) {
-    .auth-hero { display: none; }
+    .auth-wrapper {
+        flex-direction: column;
+    }
+    .auth-hero {
+        display: none;
+    }
+    .auth-panel {
+        padding: 1.5rem 1rem;
+        min-height: 100vh;
+    }
     .sidebar {
         transform: translateX(-100%);
     }
@@ -370,8 +379,58 @@ body {
     }
     .main-area {
         margin-left: 0;
+        width: 100%;
     }
     .content-body {
         padding: 1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .topbar {
+        padding: 0 0.75rem;
+        height: 58px;
+    }
+    #pageTitle {
+        font-size: 1rem;
+        max-width: 190px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .content-body {
+        padding: 0.75rem;
+    }
+    .stat-card {
+        padding: 0.9rem;
+    }
+    .stat-value {
+        font-size: 1.3rem;
+    }
+    .stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 0.95rem;
+    }
+    .table-saas thead th,
+    .table-saas tbody td {
+        padding: 0.55rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    .oop-console {
+        font-size: 0.72rem;
+        padding: 0.85rem;
+        max-height: 300px;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .step-pill {
+        font-size: 0.8rem;
+        padding: 0.5rem 0.75rem;
+    }
+    .toast-container-custom {
+        left: 0.75rem;
+        right: 0.75rem;
+        top: 0.75rem;
     }
 }
