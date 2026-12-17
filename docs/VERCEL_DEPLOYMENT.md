@@ -1,10 +1,15 @@
-# Hosting Smart Vehicle Management System with Vercel
+# Hosting Smart Vehicle Management System on Vercel
 
-Because **Vercel** is a static & serverless JavaScript/Node platform (it does not run persistent Java 21 Spring Boot JVMs or MySQL 8 servers), this project uses a **clean split-cloud architecture** with zero code duplication:
+This repository is **directly compatible with Vercel** out of the box and supports two modes:
 
-- **Frontend (Vercel):** Serves `src/main/resources/static/` via `vercel.json` + `scripts/build-vercel.mjs`.
-- **Backend (Render / Railway / Koyeb via `Dockerfile`):** Runs Java 21 + Spring Boot 3 with CORS enabled for `https://*.vercel.app`.
-- **Database (Aiven / Railway / TiDB Cloud):** Managed MySQL 8 database `smart_vehicle_management`.
+1. **Zero-Config Standalone Vercel Mode (Works Immediately on Deploy):**
+   - When you deploy this repository to Vercel without setting `BACKEND_API_URL`, Vercel automatically deploys `vercel-dist/` (static UI) **plus** the Node.js Serverless API in `api/[...path].js`.
+   - Login, Registration, Dashboard charts, Vehicle CRUD, Maintenance, Insurance, 30-day expiry alerts, PDF/CSV downloads, and the live OOP Concepts Demo all work immediately on your `*.vercel.app` domain (using warm serverless `/tmp` storage seeded with the 22 sample vehicles, 5 owners, 2 admins, etc.).
+
+2. **Full Java 21 + Spring Boot + MySQL 8 Proxy Mode (For Production / Viva Persistence):**
+   - Deploy the Java 21 Spring Boot backend using `Dockerfile` / `render.yaml` on Render, Railway, or Koyeb connected to a MySQL 8 database.
+   - In **Vercel → Project Settings → Environment Variables**, set `BACKEND_API_URL` = `https://<your-spring-boot-url>` (or enter it in the **Backend URL** modal on the login screen).
+   - `api/[...path].js` automatically proxies all `/api/*` requests directly to your Java 21 + Spring Boot + MySQL 8 backend on the same origin with zero CORS issues!
 
 ---
 
