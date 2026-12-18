@@ -6,6 +6,10 @@
   "outputDirectory": "vercel-dist",
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__path=$1"
+    },
+    {
       "source": "/((?!api/|css/|js/|images/|favicon\\.ico).*)",
       "destination": "/index.html"
     }

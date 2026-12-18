@@ -207,8 +207,26 @@ function buildMinimalPdf(title, lines) {
     return Buffer.from(pdf, 'utf8');
 }
 
-async function proxyToBackend(req, res, backendBase) {
-    const targetUrl = `${backendBase.replace(/\/+$/, '')}${req.url}`;
+function resolveApiPath(reqUrl) {
+    const urlObj = new URL(reqUrl || '/', 'http://localhost');
+    const rewritePath = urlObj.searchParams.get('__path');
+    let pathname = urlObj.pathname;
+    if (rewritePath && (pathname === '/api/index' || pathname === '/api/index.js' || pathname === '/api')) {
+        pathname = '/api/' + rewritePath.replace(/^\/+/, '');
+    } else if (!pathname.startsWith('/api')) {
+        pathname = '/api/' + pathname.replace(/^\/+/, '');
+    }
+    urlObj.searchParams.delete('__path');
+    const qs = urlObj.searchParams.toString();
+    return {
+        pathname,
+        urlObj,
+        fullPath: pathname + (qs ? `?${qs}` : '')
+    };
+}
+
+async function proxyToBackend(req, res, backendBase, fullPath) {
+    const targetUrl = `${backendBase.replace(/\/+$/, '')}${fullPath}`;
     const headers = {};
     if (req.headers.authorization) headers.authorization = req.headers.authorization;
     if (req.headers['content-type']) headers['content-type'] = req.headers['content-type'];
@@ -229,18 +247,17 @@ async function proxyToBackend(req, res, backendBase) {
 }
 
 module.exports = async (req, res) => {
+    const { pathname, urlObj, fullPath } = resolveApiPath(req.url);
     const backendBase = (process.env.BACKEND_API_URL || '').trim();
     if (backendBase) {
         try {
-            return await proxyToBackend(req, res, backendBase);
+            return await proxyToBackend(req, res, backendBase, fullPath);
         } catch (err) {
-            return sendError(res, 502, 'Bad Gateway', `Upstream Spring Boot backend unreachable: ${err.message}`, req.url);
+            return sendError(res, 502, 'Bad Gateway', `Upstream Spring Boot backend unreachable: ${err.message}`, pathname);
         }
     }
 
     res.setHeader('X-SVMS-Runtime', 'vercel-serverless');
-    const urlObj = new URL(req.url, 'http://localhost');
-    const pathname = urlObj.pathname.startsWith('/api') ? urlObj.pathname : `/api${urlObj.pathname.startsWith('/') ? '' : '/'}${urlObj.pathname}`;
     const method = req.method.toUpperCase();
     const store = loadStore();
 

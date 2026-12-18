@@ -77,10 +77,7 @@ const API = {
 
         if (!res.ok) {
             if (res.status === 404 && typeof payload === 'string' && payload.includes('NOT_FOUND')) {
-                if (typeof window.openBackendConfigModal === 'function') {
-                    window.openBackendConfigModal();
-                }
-                throw new Error('Vercel frontend cannot find /api/* because BACKEND_API_URL is not configured yet. Connect your Spring Boot backend URL in the popup.');
+                throw new Error('API endpoint returned 404 NOT_FOUND. If using an external Spring Boot backend, click Backend URL below to connect it.');
             }
             if (payload && typeof payload === 'object') {
                 const detail = payload.validationErrors

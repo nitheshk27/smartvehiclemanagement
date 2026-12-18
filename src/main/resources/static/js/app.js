@@ -1366,7 +1366,7 @@ function updateBackendStatusBadge() {
     if (base) {
         el.innerHTML = `API: <strong class="text-success">${escapeHtml(base)}</strong>`;
     } else if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-        el.innerHTML = `<span class="text-danger fw-semibold">API URL not set</span>`;
+        el.innerHTML = `API: <strong class="text-success">Vercel Serverless (/api)</strong>`;
     } else {
         el.textContent = 'API: Local (same origin)';
     }
